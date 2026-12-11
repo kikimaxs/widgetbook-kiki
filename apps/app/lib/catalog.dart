@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import 'login/otp_login.dart';
 import 'micro/cart_stepper.dart';
 import 'micro/elastic_volume.dart';
 import 'micro/hold_to_delete.dart';
@@ -27,6 +28,15 @@ final catalog = <WidgetbookNode>[
       _component('Live Search', (context) => const LiveSearch()),
       _component('Cart Stepper', (context) => const CartStepper()),
       _component('Theme Switch', (context) => const ThemeSwitch()),
+    ],
+  ),
+  WidgetbookFolder(
+    name: 'Screens',
+    children: [
+      _component(
+        'OTP Login',
+        (context) => OtpLogin(code: context.knobs.string(label: 'Code', initialValue: '482917')),
+      ),
     ],
   ),
 ];

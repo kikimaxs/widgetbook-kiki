@@ -13,10 +13,10 @@ void main() {
     expect(find.text('Pilih contoh di daftar.'), findsOneWidget);
   });
 
-  test('catalog lists the nine micro-interactions', () {
-    final folder = catalog.single as WidgetbookFolder;
-    expect(folder.name, 'Micro-interactions');
-    expect(folder.children!.map((c) => c.name), [
+  test('catalog lists the micro-interactions and the login screen', () {
+    final folders = catalog.cast<WidgetbookFolder>();
+    expect(folders.map((f) => f.name), ['Micro-interactions', 'Screens']);
+    expect(folders.first.children!.map((c) => c.name), [
       'Liquid Copy',
       'Hold to Delete',
       'Slide to Pay',
@@ -27,6 +27,7 @@ void main() {
       'Cart Stepper',
       'Theme Switch',
     ]);
+    expect(folders.last.children!.map((c) => c.name), ['OTP Login']);
   });
 
   testWidgets('glass shader compiles', (tester) async {

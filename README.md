@@ -21,6 +21,12 @@ Micro-interactions in dark liquid glass, drawn with one fragment shader:
 
 Finished examples start again when tapped.
 
+Screens:
+
+| Example | How to use it |
+|---|---|
+| OTP Login | Log in, type the code shown in the Code knob, then sign out. The password field splits into six boxes |
+
 ## Run
 
 ```bash
