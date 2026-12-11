@@ -15,7 +15,7 @@ Micro-interactions in dark liquid glass, drawn with one fragment shader:
 | Voice Note | Tap to record (the waveform is simulated) |
 | Elastic Volume | Drag left or right |
 | Share Bloom | Tap Share, then one of the four buttons |
-| Live Search | Tap the search button |
+| Live Search | Tap the button, type, press Enter |
 | Cart Stepper | Add, change the count, then tap the count to confirm |
 | Theme Switch | Tap to switch |
 

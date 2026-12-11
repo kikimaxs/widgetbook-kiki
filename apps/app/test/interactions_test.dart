@@ -153,15 +153,73 @@ void main() {
     });
   });
 
-  testWidgets('Live Search types, counts matches, then reports them', (tester) async {
-    await pump(tester, const LiveSearch());
-    await tester.tap(hot('search'));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(milliseconds: 2100));
-    expect(find.text('Liquid glass'), findsOneWidget);
-    expect(find.text('3 matches'), findsOneWidget);
-    await tester.pumpAndSettle();
-    expect(find.text('3 found'), findsOneWidget);
+  group('Live Search', () {
+    Future<void> open(WidgetTester tester) async {
+      await pump(tester, const LiveSearch());
+      await tester.tap(hot('search'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> type(WidgetTester tester, String value) async {
+      await tester.enterText(find.byType(TextField), value);
+      await tester.pumpAndSettle();
+    }
+
+    String typed(WidgetTester tester) => tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+    testWidgets('waits for the user to type', (tester) async {
+      await open(tester);
+      await tester.pump(const Duration(seconds: 5));
+      expect(typed(tester), '');
+      expect(find.textContaining('match'), findsNothing);
+      expect(find.textContaining('found'), findsNothing);
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
+    testWidgets('counts matches for what was typed', (tester) async {
+      await open(tester);
+      await type(tester, 'liquid glass');
+      expect(find.text('3 matches'), findsOneWidget);
+      await type(tester, 'card');
+      expect(find.text('1 match'), findsOneWidget);
+      await type(tester, 'zzz');
+      expect(find.text('No matches'), findsOneWidget);
+      expect(typed(tester), 'zzz');
+    });
+
+    testWidgets('reports the matches on submit and starts over on tap', (tester) async {
+      await open(tester);
+      await type(tester, 'Liquid');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(find.text('3 found'), findsOneWidget);
+      await tester.tap(hot('search'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('3 found'), findsNothing);
+    });
+
+    testWidgets('stays open on submit without matches', (tester) async {
+      await open(tester);
+      await type(tester, 'zzz');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('found'), findsNothing);
+      expect(typed(tester), 'zzz');
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
+    testWidgets('the cross clears the text, then closes', (tester) async {
+      await open(tester);
+      await type(tester, 'glass');
+      await tester.tap(hot('search-clear'));
+      await tester.pumpAndSettle();
+      expect(typed(tester), '');
+      expect(find.textContaining('match'), findsNothing);
+      await tester.tap(hot('search-clear'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+    });
   });
 
   testWidgets('Cart Stepper counts up and down and confirms', (tester) async {

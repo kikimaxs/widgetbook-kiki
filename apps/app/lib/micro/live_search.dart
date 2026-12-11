@@ -10,39 +10,80 @@ class LiveSearch extends StatefulWidget {
 }
 
 class _LiveSearchState extends State<LiveSearch> with TickerProviderStateMixin, Finishing {
-  static const _query = 'Liquid glass';
-  static const _seconds = 3.0;
+  static const _items = [
+    'Liquid glass',
+    'Liquid glass button',
+    'Liquid glass toggle',
+    'Frosted card',
+    'Smoked panel',
+  ];
 
-  late final _run = controllerOf(this, (_seconds * 1000).round())
-    ..addStatusListener((status) {
-      if (status == AnimationStatus.completed) finish.forward();
-    });
+  final _text = TextEditingController();
+  final _focus = FocusNode();
+  late final _open = controllerOf(this, 350);
+  late final _lift = controllerOf(this, 500);
+
+  int get _matches {
+    final query = _text.text.trim().toLowerCase();
+    return query.isEmpty ? 0 : _items.where((item) => item.toLowerCase().contains(query)).length;
+  }
+
+  String get _count => switch (_matches) { 0 => 'No matches', 1 => '1 match', final n => '$n matches' };
 
   @override
   void dispose() {
-    _run.dispose();
+    _text.dispose();
+    _focus.dispose();
+    _open.dispose();
+    _lift.dispose();
     super.dispose();
   }
 
   void _tap() {
     if (finish.isCompleted) {
       finish.reset();
-      _run.reset();
-    } else if (!finishing && !_run.isAnimating) {
-      _run.forward();
+      _text.clear();
+      _lift.reset();
+      _open.reset();
+      setState(() {});
+    } else if (!finishing) {
+      _open.forward();
+    }
+  }
+
+  void _changed(String value) {
+    value.trim().isEmpty ? _lift.reverse() : _lift.forward();
+    setState(() {});
+  }
+
+  void _submit() {
+    if (_matches == 0) {
+      _focus.requestFocus();
+    } else if (!finishing) {
+      _focus.unfocus();
+      finish.forward();
+    }
+  }
+
+  void _clear() {
+    if (_text.text.isEmpty) {
+      _focus.unfocus();
+      _open.reverse();
+    } else {
+      _text.clear();
+      _changed('');
+      _focus.requestFocus();
     }
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge([_run, finish]),
+        listenable: Listenable.merge([_open, _lift, finish]),
         builder: (context, _) {
           const teal = Color(0xFF276260);
           const mint = Color(0xFF5FD3C4);
-          final t = _run.value * _seconds;
-          final open = span(t, 0, 0.35, Curves.easeInOutCubic);
-          final typed = (span(t, 0.4, 1.5) * _query.length).round();
-          final lift = span(t, 1.55, 2.05, Curves.easeInOutCubic);
+          final open = Curves.easeInOutCubic.transform(_open.value);
+          final lift = Curves.easeInOutCubic.transform(_lift.value);
           final f = finishFrame;
           final width = finishing ? lerp(300, 158, f.shrink) : lerp(80, 300, open);
           final pill = pillRect(width);
@@ -50,6 +91,7 @@ class _LiveSearchState extends State<LiveSearch> with TickerProviderStateMixin, 
           final (from, to) = f.sweep(pill);
           final chipCenter = pillCenter + Offset(65 * lift, -80 * lift);
           final icon = Offset(lerp(pillCenter.dx, pill.left + 31, open), pillCenter.dy);
+          final editing = open == 1 && !finishing;
 
           return GlassStage(
             glass: Glass(
@@ -66,34 +108,8 @@ class _LiveSearchState extends State<LiveSearch> with TickerProviderStateMixin, 
               fillTo: to,
             ),
             children: [
-              if (content > 0) ...[
-                at(icon, glassIcon(Icons.search_rounded, size: 22, opacity: content)),
-                if (open == 1) ...[
-                  Positioned(
-                    left: pill.left + 62,
-                    top: pillCenter.dy - 11,
-                    height: 22,
-                    child: IgnorePointer(
-                      child: Row(
-                        children: [
-                          glassText(_query.substring(0, typed), 15.5, Colors.white, opacity: content),
-                          if (_run.isAnimating && (t * 2.5).floor().isEven)
-                            Container(width: 2, height: 19, color: mint),
-                        ],
-                      ),
-                    ),
-                  ),
-                  at(
-                    Offset(pill.right - 30, pillCenter.dy),
-                    CircleAvatar(
-                      radius: 10,
-                      backgroundColor: Colors.white.withValues(alpha: 0.08 * content),
-                      child: glassIcon(Icons.close_rounded, size: 13, opacity: 0.7 * content),
-                    ),
-                  ),
-                ],
-              ],
-              if (lift > 0.4 && content > 0)
+              if (content > 0) at(icon, glassIcon(Icons.search_rounded, size: 22, opacity: content)),
+              if (lift > 0.4 && content > 0 && _text.text.trim().isNotEmpty)
                 at(
                   chipCenter,
                   Opacity(
@@ -103,13 +119,50 @@ class _LiveSearchState extends State<LiveSearch> with TickerProviderStateMixin, 
                       children: [
                         const CircleAvatar(radius: 3.5, backgroundColor: mint),
                         const SizedBox(width: 8),
-                        glassText('3 matches', 13.5, const Color(0xFFE8E9EF)),
+                        glassText(_count, 13.5, const Color(0xFFE8E9EF)),
                       ],
                     ),
                   ),
                 ),
-              if (finishing) ...f.result('3 found', mint, width),
-              hotArea('search', pill, _tap),
+              if (finishing) ...f.result('$_matches found', mint, width),
+              if (editing) ...[
+                Positioned(
+                  key: slot('search-field'),
+                  left: pill.left + 62,
+                  right: stageSize.width - pill.right + 52,
+                  top: pill.top,
+                  height: pill.height,
+                  child: Center(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: TextField(
+                        controller: _text,
+                        focusNode: _focus,
+                        autofocus: true,
+                        onChanged: _changed,
+                        onSubmitted: (_) => _submit(),
+                        textInputAction: TextInputAction.search,
+                        cursorColor: mint,
+                        style: const TextStyle(fontSize: 15.5, color: Colors.white),
+                        decoration: InputDecoration.collapsed(
+                          hintText: 'Search',
+                          hintStyle: TextStyle(fontSize: 15.5, color: Colors.white.withValues(alpha: 0.4)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                at(
+                  Offset(pill.right - 30, pillCenter.dy),
+                  CircleAvatar(
+                    radius: 10,
+                    backgroundColor: Colors.white.withValues(alpha: 0.08),
+                    child: glassIcon(Icons.close_rounded, size: 13, opacity: 0.7),
+                  ),
+                ),
+                hotArea('search-clear', Rect.fromCircle(center: Offset(pill.right - 30, pillCenter.dy), radius: 18), _clear),
+              ] else
+                hotArea('search', pill, _tap),
             ],
           );
         },
