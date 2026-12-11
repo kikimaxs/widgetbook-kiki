@@ -11,10 +11,12 @@ class DocsWidgetbook extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Widgetbook.material(
         directories: catalog,
-        home: const Center(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Belum ada contoh.', textAlign: TextAlign.center),
+        home: const Material(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Belum ada contoh.', textAlign: TextAlign.center),
+            ),
           ),
         ),
         addons: [
