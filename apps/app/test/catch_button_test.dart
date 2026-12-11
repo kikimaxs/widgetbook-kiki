@@ -96,6 +96,31 @@ void main() {
     expect(find.text('Fill both fields to calm it down.'), findsOneWidget);
   });
 
+  testWidgets('the form fades, lights run around the card, then the success pieces arrive', (tester) async {
+    double shown(String text) => tester
+        .widget<Opacity>(find.ancestor(of: find.textContaining(text), matching: find.byType(Opacity)).first)
+        .opacity;
+
+    await open(tester);
+    await fill(tester, email: 'hello@example.com', password: 'password123');
+    await tester.tap(hot('catch-button'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1050));
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(hot('frame-lights'), paints..line());
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Welcome back'), findsNothing);
+    expect(shown("You're in!"), 0);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(shown("You're in!"), greaterThan(0));
+    expect(shown('Go to dashboard'), 0);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(shown('Go to dashboard'), 1);
+    expect(shown('Redirecting in'), 1);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('returns to the form when the redirect counts down', (tester) async {
     await open(tester);
     await fill(tester, email: 'hello@example.com', password: 'password123');

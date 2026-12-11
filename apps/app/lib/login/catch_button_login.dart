@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -26,7 +27,7 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
 
   late final _rest = _controller(1200, () => setState(() => _offset = 0));
   late final _send = _controller(1000, _arrive);
-  late final _celebrate = _controller(1600);
+  late final _celebrate = _controller(3000);
   late final _redirect = _controller(5000, _restart);
 
   AnimationController _controller(int milliseconds, [VoidCallback? onDone]) =>
@@ -49,6 +50,8 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
   bool get _passwordValid => _password.text.length >= 8;
   int get _filled => (_emailValid ? 1 : 0) + (_passwordValid ? 1 : 0);
   bool get _calm => _filled == 2;
+  double get _since => _celebrate.value * 3;
+  double _arrived(double from, [double length = 0.18]) => ((_since - from) / length).clamp(0.0, 1.0);
 
   void _changed(String _) => setState(() {
         if (_calm) _offset = 0;
@@ -111,13 +114,19 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
             type: MaterialType.transparency,
             child: ListenableBuilder(
               listenable: Listenable.merge([_rest, _send, _celebrate, _redirect]),
-              builder: (context, _) => Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(left: 16, right: 16, top: 16, bottom: 16, child: _card()),
-                  Positioned(left: 38, top: 40, child: _brand()),
-                  if (_step == _Step.done) ..._success() else ..._form(),
-                ],
+              builder: (context, _) => Transform.scale(
+                scale: _step == _Step.done ? 1 + 0.025 * _arrived(0.1, 0.45) : 1,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(left: 16, right: 16, top: 16, bottom: 16, child: _card()),
+                    Positioned(left: 38, top: 40, child: _brand()),
+                    if (_step != _Step.done) ..._form() else ...[
+                      if (_since < 0.28) _leaving(),
+                      ..._success(),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -129,19 +138,37 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
 
   Widget _card() {
     final done = _step == _Step.done;
+    final dim = done ? _arrived(0, 0.3) : 0.0;
+    final lit = done ? _arrived(0.05, 0.45) : 0.0;
+    Color shade(int from, int to) => Color.lerp(Color(from), Color(to), dim)!;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: done ? _lime : Colors.white.withValues(alpha: 0.06), width: done ? 1.6 : 1),
-        gradient: const LinearGradient(
+        border: Border.all(
+          color: Color.lerp(Colors.white.withValues(alpha: 0.06), _lime.withValues(alpha: 0.75), lit * lit)!,
+        ),
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF45572A), Color(0xFF2A3620), Color(0xFF151813)],
-          stops: [0, 0.55, 1],
+          colors: [shade(0xFF45572A, 0xFF1E2918), shade(0xFF2A3620, 0xFF1A2016), shade(0xFF151813, 0xFF131611)],
+          stops: const [0, 0.55, 1],
         ),
-        boxShadow: [
-          BoxShadow(color: _lime.withValues(alpha: done ? 0.45 : 0.08), blurRadius: done ? 24 : 30),
-        ],
+        boxShadow: [BoxShadow(color: _lime.withValues(alpha: 0.08 + 0.32 * lit), blurRadius: 30 - 6 * lit)],
+      ),
+    );
+  }
+
+  Widget _leaving() {
+    final gone = _arrived(0, 0.28);
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Opacity(
+          opacity: 1 - gone,
+          child: ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: 7 * gone, sigmaY: 7 * gone, tileMode: TileMode.decal),
+            child: Stack(clipBehavior: Clip.none, children: _form()),
+          ),
+        ),
       ),
     );
   }
@@ -161,7 +188,7 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
       );
 
   List<Widget> _form() {
-    final sending = _step == _Step.sending;
+    final sending = _step != _Step.form;
     final status = sending
         ? 'Taking you in…'
         : switch (_filled) {
@@ -376,7 +403,6 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
 
   List<Widget> _success() {
     final seconds = 5 - (_redirect.value * 5).floor().clamp(0, 4);
-    double appear(double from) => ((_celebrate.value - from) / 0.25).clamp(0.0, 1.0);
     Widget row(String label, String value) => Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -390,13 +416,21 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
         );
 
     return [
+      Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(
+            key: const ValueKey('frame-lights'),
+            painter: _LightsPainter(run: _arrived(0.05, 0.45), sparks: _arrived(0.2, 2.2)),
+          ),
+        ),
+      ),
       Positioned(
         left: 148,
         top: 92,
         width: 64,
         height: 64,
         child: Transform.scale(
-          scale: Curves.easeOutBack.transform((_celebrate.value / 0.3).clamp(0.0, 1.0)),
+          scale: Curves.easeOutBack.transform(_arrived(0.22, 0.25)),
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -415,21 +449,24 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
         left: 0,
         right: 0,
         top: 178,
-        child: Opacity(
-          opacity: appear(0.2),
-          child: Column(
-            children: [
-              Text("You're in!", style: _style(21, Colors.white, FontWeight.w700)),
-              const SizedBox(height: 5),
-              Text.rich(
+        child: Column(
+          children: [
+            Opacity(
+              opacity: _arrived(0.6),
+              child: Text("You're in!", style: _style(21, Colors.white, FontWeight.w700)),
+            ),
+            const SizedBox(height: 5),
+            Opacity(
+              opacity: _arrived(0.7),
+              child: Text.rich(
                 TextSpan(
                   text: 'Signed in as ',
                   style: _style(10, _soft),
                   children: [TextSpan(text: _email.text.trim(), style: _style(10, _lime))],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       Positioned(
@@ -437,7 +474,7 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
         right: 44,
         top: 244,
         child: Opacity(
-          opacity: appear(0.35),
+          opacity: _arrived(0.8),
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -459,10 +496,12 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
         right: 44,
         top: 342,
         height: 38,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            key: const ValueKey('dashboard'),
+        child: Opacity(
+          opacity: _arrived(0.92),
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              key: const ValueKey('dashboard'),
             onTap: _restart,
             child: Container(
               alignment: Alignment.center,
@@ -478,15 +517,19 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
               child: Text('Go to dashboard →', style: _style(11.5, const Color(0xFF14240B), FontWeight.w600)),
             ),
           ),
+          ),
         ),
       ),
       Positioned(
         left: 0,
         right: 0,
         top: 396,
-        child: Text('Redirecting in ${seconds}s…', textAlign: TextAlign.center, style: _style(9.5, _soft)),
+        child: Opacity(
+          opacity: _arrived(1.02),
+          child: Text('Redirecting in ${seconds}s…', textAlign: TextAlign.center, style: _style(9.5, _soft)),
+        ),
       ),
-      Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ConfettiPainter(_celebrate.value)))),
+      Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ConfettiPainter(_arrived(0.6, 2.2))))),
     ];
   }
 }
@@ -527,6 +570,67 @@ class _TetherPainter extends CustomPainter {
   bool shouldRepaint(_TetherPainter old) => old.shift != shift;
 }
 
+class _LightsPainter extends CustomPainter {
+  const _LightsPainter({required this.run, required this.sparks});
+
+  final double run;
+  final double sparks;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const lime = Color(0xFF8FE357);
+    final card = Rect.fromLTRB(16, 16, size.width - 16, size.height - 16);
+    const corner = 18.0;
+    final sides = [
+      (card.topLeft + const Offset(corner, 0), card.topRight - const Offset(corner, 0)),
+      (card.topRight + const Offset(0, corner), card.bottomRight - const Offset(0, corner)),
+      (card.bottomRight - const Offset(corner, 0), card.bottomLeft + const Offset(corner, 0)),
+      (card.bottomLeft - const Offset(0, corner), card.topLeft + const Offset(0, corner)),
+    ];
+    final settle = 1 - 0.55 * sparks;
+    if (run > 0) {
+      final reach = Curves.easeInOut.transform(run);
+      for (final (from, to) in sides) {
+        final head = Offset.lerp(from, to, reach)!;
+        canvas
+          ..drawLine(
+            from,
+            head,
+            Paint()
+              ..color = lime.withValues(alpha: 0.8 * settle)
+              ..strokeWidth = 7
+              ..strokeCap = StrokeCap.round
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+          )
+          ..drawLine(
+            from,
+            head,
+            Paint()
+              ..color = const Color(0xFFC9FFA0).withValues(alpha: settle)
+              ..strokeWidth = 2
+              ..strokeCap = StrokeCap.round,
+          );
+        if (run < 1) canvas.drawCircle(head, 2.6, Paint()..color = Colors.white);
+      }
+    }
+    if (sparks <= 0 || sparks >= 1) return;
+    final random = math.Random(3);
+    for (var i = 0; i < 70; i++) {
+      final (from, to) = sides[i % 4];
+      final base = Offset.lerp(from, to, random.nextDouble())!;
+      final away = base - card.center;
+      canvas.drawCircle(
+        base + away / away.distance * (3 + 20 * sparks) * random.nextDouble(),
+        0.6 + random.nextDouble() * 1.4,
+        Paint()..color = const Color(0xFFE4FFCC).withValues(alpha: 1 - sparks),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LightsPainter old) => old.run != run || old.sparks != sparks;
+}
+
 class _ConfettiPainter extends CustomPainter {
   const _ConfettiPainter(this.progress);
 
@@ -543,7 +647,7 @@ class _ConfettiPainter extends CustomPainter {
       final angle = random.nextDouble() * math.pi * 2;
       final reach = 40 + random.nextDouble() * 120;
       final at = origin +
-          Offset(math.cos(angle), math.sin(angle)) * reach * spread +
+          Offset(math.cos(angle), math.sin(angle)) * (34 + reach * spread) +
           Offset(0, 90 * progress * progress);
       canvas
         ..save()
@@ -554,19 +658,6 @@ class _ConfettiPainter extends CustomPainter {
           Paint()..color = colors[i % colors.length].withValues(alpha: 1 - progress),
         )
         ..restore();
-    }
-    for (var i = 0; i < 60; i++) {
-      final along = random.nextDouble();
-      final onSide = random.nextBool();
-      final base = onSide
-          ? Offset(random.nextBool() ? 16 : size.width - 16, 16 + along * (size.height - 32))
-          : Offset(16 + along * (size.width - 32), random.nextBool() ? 16 : size.height - 16);
-      final away = (base - size.center(Offset.zero));
-      canvas.drawCircle(
-        base + away / away.distance * 22 * spread * random.nextDouble(),
-        0.6 + random.nextDouble() * 1.6,
-        Paint()..color = const Color(0xFFD8FFB8).withValues(alpha: 1 - progress),
-      );
     }
   }
 
