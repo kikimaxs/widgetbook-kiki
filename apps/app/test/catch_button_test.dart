@@ -83,6 +83,19 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('does not come back under a mouse that stays still after a click', (tester) async {
+    await open(tester);
+    final home = button(tester);
+    final pointer = await mouse(tester);
+    await pointer.moveTo(home);
+    await pointer.down(home);
+    await pointer.up();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(hot('catch-button')).contains(home), isFalse);
+  });
+
   testWidgets('does not accept a short password or a broken email', (tester) async {
     await open(tester);
     await fill(tester, email: 'hello', password: 'short');

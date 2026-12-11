@@ -17,6 +17,7 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
   static const _soft = Color(0xFF93A07F);
   static const _home = Offset(180, 341);
   static const _buttonSize = Size(100, 38);
+  static const _reach = 84.0;
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final _email = TextEditingController();
@@ -24,8 +25,11 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
   var _step = _Step.form;
   var _offset = 0.0;
   var _hidden = true;
+  var _mouseOnTrack = false;
 
-  late final _rest = _controller(1200, () => setState(() => _offset = 0));
+  late final _rest = _controller(1200, () {
+    if (!_mouseOnTrack) setState(() => _offset = 0);
+  });
   late final _send = _controller(1000, _arrive);
   late final _celebrate = _controller(3000);
   late final _redirect = _controller(5000, _restart);
@@ -59,17 +63,17 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
 
   void _flee(double fromX) {
     if (_calm || _step != _Step.form) return;
-    final reach = _filled == 0 ? 84.0 : 50.0;
-    setState(() => _offset = fromX >= _home.dx + _offset ? -reach : reach);
+    setState(() => _offset = fromX >= _home.dx ? -_reach : _reach);
   }
 
   void _hover(Offset at) {
+    _mouseOnTrack = true;
     final button = Rect.fromCenter(
       center: _home + Offset(_offset, 0),
       width: _buttonSize.width,
       height: _buttonSize.height,
     );
-    if (button.inflate(12).contains(at)) {
+    if (button.inflate(18).contains(at)) {
       _rest.stop();
       _flee(at.dx);
     }
@@ -82,7 +86,7 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
       setState(() => _step = _Step.sending);
       _send.forward(from: 0);
     } else {
-      _flee(_home.dx + _offset + 1);
+      _flee(_home.dx + (_offset < 0 ? -1 : 1));
       _rest.forward(from: 0);
     }
   }
@@ -229,10 +233,13 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
         height: 68,
         child: MouseRegion(
           onHover: (event) => _hover(event.localPosition + const Offset(44, 307)),
-          onExit: (_) => setState(() => _offset = 0),
+          onExit: (_) {
+            _mouseOnTrack = false;
+            setState(() => _offset = 0);
+          },
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: _offset),
-            duration: const Duration(milliseconds: 280),
+            duration: Duration(milliseconds: _filled == 0 ? 220 : 380),
             curve: Curves.easeOutBack,
             builder: (context, shift, _) => Stack(
               clipBehavior: Clip.none,
@@ -251,7 +258,7 @@ class _CatchButtonLoginState extends State<CatchButtonLogin> with TickerProvider
                   top: 34 - _buttonSize.height / 2,
                   width: _buttonSize.width,
                   height: _buttonSize.height,
-                  child: Transform.rotate(angle: shift / 84 * 0.06, child: _button(bright, sending)),
+                  child: Transform.rotate(angle: shift / _reach * 0.06, child: _button(bright, sending)),
                 ),
               ],
             ),
