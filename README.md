@@ -1,7 +1,11 @@
 # widgetbook-kiki
 
 A [Widgetbook](https://www.widgetbook.io) catalog in Flutter web for keeping reusable screens and components as a
-reference. It has no backend. The catalog is empty for now.
+reference. It has no backend.
+
+## Contents
+
+- Micro-interactions: Liquid Copy (tap to copy a link with a liquid glass animation, drawn with a fragment shader)
 
 ## Run
 

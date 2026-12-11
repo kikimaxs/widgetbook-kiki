@@ -15,7 +15,7 @@ class DocsWidgetbook extends StatelessWidget {
           child: Center(
             child: Padding(
               padding: EdgeInsets.all(16),
-              child: Text('Belum ada contoh.', textAlign: TextAlign.center),
+              child: Text('Pilih contoh di daftar.', textAlign: TextAlign.center),
             ),
           ),
         ),
