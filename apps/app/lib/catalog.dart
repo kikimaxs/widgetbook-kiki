@@ -35,7 +35,7 @@ final catalog = <WidgetbookNode>[
     children: [
       _component(
         'OTP Login',
-        (context) => OtpLogin(code: context.knobs.string(label: 'Code', initialValue: '482917')),
+        (context) => OtpLogin(code: context.knobs.string(label: 'Code', initialValue: '123456')),
       ),
     ],
   ),

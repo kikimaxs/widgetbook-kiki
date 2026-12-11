@@ -10,7 +10,7 @@ import 'dashboard.dart';
 enum _Step { password, code, checking, wrong, accepted }
 
 class OtpLogin extends StatefulWidget {
-  const OtpLogin({super.key, this.code = '482917'});
+  const OtpLogin({super.key, this.code = '123456'});
 
   final String code;
 

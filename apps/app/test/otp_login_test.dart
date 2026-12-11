@@ -82,7 +82,7 @@ void main() {
   testWidgets('accepts the right code, signs in, then signs out', (tester) async {
     await open(tester);
     await logIn(tester);
-    await tester.enterText(hot('code'), '482917');
+    await tester.enterText(hot('code'), '123456');
     await tester.pump();
     expect(find.text('Verifying'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 700));
