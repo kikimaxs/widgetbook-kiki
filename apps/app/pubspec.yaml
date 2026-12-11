@@ -1,0 +1,35 @@
+name: widgetbook_kiki
+description: "UI documentation built with Widgetbook."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  widgetbook: ^3.25.0
+  dio: ^5.11.1
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+
+  uses-material-design: true
+  assets:
+    - assets/strings_id.json
+    - assets/strings_extra_id.json
+  fonts:
+    - family: monospace
+      fonts:
+        - asset: fonts/RobotoMono-Regular.ttf
