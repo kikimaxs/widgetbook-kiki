@@ -1,1 +1,0 @@
-RobotoMono-Regular.ttf is Roboto Mono by Google, copied from the Flutter SDK. It is registered as the 'monospace' family because Flutter web has none.
