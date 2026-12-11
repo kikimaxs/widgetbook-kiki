@@ -13,10 +13,20 @@ void main() {
     expect(find.text('Pilih contoh di daftar.'), findsOneWidget);
   });
 
-  test('catalog lists Liquid Copy', () {
+  test('catalog lists the nine micro-interactions', () {
     final folder = catalog.single as WidgetbookFolder;
     expect(folder.name, 'Micro-interactions');
-    expect(folder.children!.map((c) => c.name), ['Liquid Copy']);
+    expect(folder.children!.map((c) => c.name), [
+      'Liquid Copy',
+      'Hold to Delete',
+      'Slide to Pay',
+      'Voice Note',
+      'Elastic Volume',
+      'Share Bloom',
+      'Live Search',
+      'Cart Stepper',
+      'Theme Switch',
+    ]);
   });
 
   testWidgets('glass shader compiles', (tester) async {

@@ -5,7 +5,21 @@ reference. It has no backend.
 
 ## Contents
 
-- Micro-interactions: Liquid Copy (tap to copy a link with a liquid glass animation, drawn with a fragment shader)
+Micro-interactions in dark liquid glass, drawn with one fragment shader:
+
+| Example | How to use it |
+|---|---|
+| Liquid Copy | Tap to copy a link |
+| Hold to Delete | Press and hold until the bar is full |
+| Slide to Pay | Drag the knob to the end |
+| Voice Note | Tap to record (the waveform is simulated) |
+| Elastic Volume | Drag left or right |
+| Share Bloom | Tap Share, then one of the four buttons |
+| Live Search | Tap the search button |
+| Cart Stepper | Add, change the count, then tap the count to confirm |
+| Theme Switch | Tap to switch |
+
+Finished examples start again when tapped.
 
 ## Run
 

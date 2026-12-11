@@ -1,28 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import 'micro/cart_stepper.dart';
+import 'micro/elastic_volume.dart';
+import 'micro/hold_to_delete.dart';
 import 'micro/liquid_copy.dart';
+import 'micro/live_search.dart';
+import 'micro/share_bloom.dart';
+import 'micro/slide_to_pay.dart';
+import 'micro/theme_switch.dart';
+import 'micro/voice_note.dart';
 
 final catalog = <WidgetbookNode>[
   WidgetbookFolder(
     name: 'Micro-interactions',
     children: [
-      WidgetbookComponent(
-        name: 'Liquid Copy',
-        useCases: [
-          WidgetbookUseCase(
-            name: 'Default',
-            builder: (context) => ColoredBox(
-              color: const Color(0xFF08080A),
-              child: Center(
-                child: LiquidCopy(
-                  link: context.knobs.string(label: 'Link', initialValue: 'example.com/v2'),
-                ),
-              ),
-            ),
-          ),
-        ],
+      _component(
+        'Liquid Copy',
+        (context) => LiquidCopy(link: context.knobs.string(label: 'Link', initialValue: 'example.com/v2')),
       ),
+      _component('Hold to Delete', (context) => const HoldToDelete()),
+      _component('Slide to Pay', (context) => const SlideToPay()),
+      _component('Voice Note', (context) => const VoiceNote()),
+      _component('Elastic Volume', (context) => const ElasticVolume()),
+      _component('Share Bloom', (context) => const ShareBloom()),
+      _component('Live Search', (context) => const LiveSearch()),
+      _component('Cart Stepper', (context) => const CartStepper()),
+      _component('Theme Switch', (context) => const ThemeSwitch()),
     ],
   ),
 ];
+
+WidgetbookComponent _component(String name, WidgetBuilder builder) => WidgetbookComponent(
+      name: name,
+      useCases: [
+        WidgetbookUseCase(
+          name: 'Default',
+          builder: (context) => ColoredBox(color: const Color(0xFF08080A), child: Center(child: builder(context))),
+        ),
+      ],
+    );
