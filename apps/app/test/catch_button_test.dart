@@ -52,9 +52,35 @@ void main() {
     expect(find.text('Fill both fields to calm it down.'), findsOneWidget);
     await fill(tester, email: 'hello@example.com');
     expect(find.text('Almost there — it is getting tired.'), findsOneWidget);
-    final tired = await dodge(tester);
-    expect(tired, greaterThan(20));
-    expect(tired, lessThan(70));
+    expect(await dodge(tester), greaterThan(60));
+  });
+
+  for (final (name, email) in [('empty', null), ('half filled', 'hello@example.com')]) {
+    testWidgets('cannot be cornered while the form is $name', (tester) async {
+      await open(tester);
+      await fill(tester, email: email);
+      final pointer = await mouse(tester);
+      for (var i = 0; i < 12; i++) {
+        final target = button(tester) + Offset(i % 3 == 0 ? -40 : 40, 0);
+        await pointer.moveTo(target);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(hot('catch-button')).contains(target), isFalse, reason: 'chase $i');
+      }
+    });
+  }
+
+  testWidgets('every click makes it jump somewhere else and never signs in', (tester) async {
+    await open(tester);
+    await fill(tester, email: 'hello@example.com');
+    for (var i = 0; i < 6; i++) {
+      final before = button(tester);
+      await tester.tapAt(before, kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect((button(tester).dx - before.dx).abs(), greaterThan(60), reason: 'click $i');
+      expect(find.text('Taking you in…'), findsNothing);
+    }
+    await tester.pumpAndSettle();
   });
 
   testWidgets('does not accept a short password or a broken email', (tester) async {
