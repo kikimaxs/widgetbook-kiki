@@ -26,6 +26,8 @@ Screens:
 | Example | How to use it |
 |---|---|
 | OTP Login | Log in, type the code shown in the Code knob, then sign out. The password field splits into six boxes |
+| Catch the Button | The Sign in button runs from the pointer until the email and an 8-character password are filled |
+| Aurora Login | Sign in with the demo login on the card. A wrong password turns the sky red |
 
 ## Run
 

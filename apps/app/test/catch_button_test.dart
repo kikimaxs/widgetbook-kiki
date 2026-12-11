@@ -1,0 +1,116 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:widgetbook_kiki/login/catch_button_login.dart';
+
+Finder hot(String name) => find.byKey(ValueKey(name));
+
+Future<void> open(WidgetTester tester) =>
+    tester.pumpWidget(const MaterialApp(home: Material(child: Center(child: CatchButtonLogin()))));
+
+Future<void> fill(WidgetTester tester, {String? email, String? password}) async {
+  if (email != null) await tester.enterText(hot('email'), email);
+  if (password != null) await tester.enterText(hot('password'), password);
+  await tester.pumpAndSettle();
+}
+
+Offset button(WidgetTester tester) => tester.getCenter(hot('catch-button'));
+
+Future<TestGesture> mouse(WidgetTester tester) async {
+  final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await gesture.addPointer(location: Offset.zero);
+  addTearDown(gesture.removePointer);
+  return gesture;
+}
+
+Future<double> dodge(WidgetTester tester) async {
+  final home = button(tester);
+  final pointer = await mouse(tester);
+  await pointer.moveTo(home + const Offset(8, 0));
+  await tester.pumpAndSettle();
+  return (button(tester).dx - home.dx).abs();
+}
+
+void main() {
+  testWidgets('runs away from the mouse and comes back', (tester) async {
+    await open(tester);
+    final home = button(tester);
+    final pointer = await mouse(tester);
+    await pointer.moveTo(home + const Offset(8, 0));
+    await tester.pumpAndSettle();
+    expect(button(tester).dx, lessThan(home.dx - 40));
+    await pointer.moveTo(button(tester) - const Offset(8, 0));
+    await tester.pumpAndSettle();
+    expect(button(tester).dx, greaterThan(home.dx + 40));
+    await pointer.moveTo(Offset.zero);
+    await tester.pumpAndSettle();
+    expect(button(tester).dx, closeTo(home.dx, 0.5));
+  });
+
+  testWidgets('gets tired once one field is filled', (tester) async {
+    await open(tester);
+    expect(find.text('Fill both fields to calm it down.'), findsOneWidget);
+    await fill(tester, email: 'hello@example.com');
+    expect(find.text('Almost there — it is getting tired.'), findsOneWidget);
+    final tired = await dodge(tester);
+    expect(tired, greaterThan(20));
+    expect(tired, lessThan(70));
+  });
+
+  testWidgets('does not accept a short password or a broken email', (tester) async {
+    await open(tester);
+    await fill(tester, email: 'hello', password: 'short');
+    expect(find.text('Fill both fields to calm it down.'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
+  });
+
+  testWidgets('a touch cannot catch it while the form is empty', (tester) async {
+    await open(tester);
+    final home = button(tester);
+    await tester.tap(hot('catch-button'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(button(tester).dx, isNot(closeTo(home.dx, 10)));
+    expect(find.text('Taking you in…'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(button(tester).dx, closeTo(home.dx, 0.5));
+  });
+
+  testWidgets('sits still when both fields are valid, signs in and starts over', (tester) async {
+    await open(tester);
+    await fill(tester, email: 'hello@example.com', password: 'password123');
+    expect(find.text('Caught it. Click away.'), findsOneWidget);
+    expect(await dodge(tester), 0);
+    await tester.tap(hot('catch-button'));
+    await tester.pump();
+    expect(find.text('Taking you in…'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.text("You're in!"), findsOneWidget);
+    expect(find.text('hello@example.com', findRichText: true), findsNothing);
+    expect(find.textContaining('hello@example.com', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Redirecting in'), findsOneWidget);
+    await tester.tap(hot('dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Fill both fields to calm it down.'), findsOneWidget);
+  });
+
+  testWidgets('returns to the form when the redirect counts down', (tester) async {
+    await open(tester);
+    await fill(tester, email: 'hello@example.com', password: 'password123');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text("You're in!"), findsNothing);
+  });
+
+  testWidgets('the eye shows the password', (tester) async {
+    await open(tester);
+    bool hidden() => tester.widget<TextField>(hot('password')).obscureText;
+    expect(hidden(), isTrue);
+    await tester.tap(hot('eye'));
+    await tester.pump();
+    expect(hidden(), isFalse);
+  });
+}

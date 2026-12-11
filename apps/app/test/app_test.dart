@@ -13,7 +13,7 @@ void main() {
     expect(find.text('Pilih contoh di daftar.'), findsOneWidget);
   });
 
-  test('catalog lists the micro-interactions and the login screen', () {
+  test('catalog lists the micro-interactions and the login screens', () {
     final folders = catalog.cast<WidgetbookFolder>();
     expect(folders.map((f) => f.name), ['Micro-interactions', 'Screens']);
     expect(folders.first.children!.map((c) => c.name), [
@@ -27,10 +27,12 @@ void main() {
       'Cart Stepper',
       'Theme Switch',
     ]);
-    expect(folders.last.children!.map((c) => c.name), ['OTP Login']);
+    expect(folders.last.children!.map((c) => c.name), ['OTP Login', 'Catch the Button', 'Aurora Login']);
   });
 
-  testWidgets('glass shader compiles', (tester) async {
-    await tester.runAsync(() => ui.FragmentProgram.fromAsset('shaders/glass.frag'));
+  testWidgets('shaders compile', (tester) async {
+    for (final name in ['glass', 'aurora']) {
+      await tester.runAsync(() => ui.FragmentProgram.fromAsset('shaders/$name.frag'));
+    }
   });
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import 'login/aurora_login.dart';
+import 'login/catch_button_login.dart';
 import 'login/otp_login.dart';
 import 'micro/cart_stepper.dart';
 import 'micro/elastic_volume.dart';
@@ -37,6 +39,8 @@ final catalog = <WidgetbookNode>[
         'OTP Login',
         (context) => OtpLogin(code: context.knobs.string(label: 'Code', initialValue: '123456')),
       ),
+      _component('Catch the Button', (context) => const CatchButtonLogin()),
+      _component('Aurora Login', (context) => const AuroraLogin()),
     ],
   ),
 ];
