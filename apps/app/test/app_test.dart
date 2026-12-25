@@ -27,7 +27,7 @@ void main() {
       'Cart Stepper',
       'Theme Switch',
     ]);
-    expect(folders.last.children!.map((c) => c.name), ['OTP Login', 'Catch the Button', 'Aurora Login']);
+    expect(folders.last.children!.map((c) => c.name), ['OTP Login', 'Catch the Button', 'Aurora Login', 'Slingshot Password']);
   });
 
   testWidgets('shaders compile', (tester) async {
