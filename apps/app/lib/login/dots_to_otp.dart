@@ -258,10 +258,13 @@ class _DotsToOtpState extends State<DotsToOtp> with TickerProviderStateMixin {
               child: ImageFiltered(
                 enabled: blur > 0,
                 imageFilter: ui.ImageFilter.blur(sigmaX: 9 * blur, sigmaY: 9 * blur, tileMode: TileMode.clamp),
-                child: DriftwayApp(
-                  name: nameFrom(_email.text, fallback: 'traveller'),
-                  onSignOut: _signOut,
-                  bill: _bill,
+                child: Transform.scale(
+                  scale: 1 + 0.045 * blur,
+                  child: DriftwayApp(
+                    name: nameFrom(_email.text, fallback: 'traveller'),
+                    onSignOut: _signOut,
+                    bill: _bill,
+                  ),
                 ),
               ),
             ),
@@ -593,7 +596,10 @@ class _DotsToOtpState extends State<DotsToOtp> with TickerProviderStateMixin {
                   : Container(
                       width: dotRadius * 2,
                       height: dotRadius * 2,
-                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 1 - 0.35 * span(t, 1.45, 1.75)),
+                        shape: BoxShape.circle,
+                      ),
                     ),
         ),
       ),
