@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'login_parts.dart';
+
 const _muted = Color(0xFF93A3B8);
 
 TextStyle topspinStyle(double size, [Color color = Colors.white, FontWeight weight = FontWeight.w400]) =>
@@ -126,63 +128,25 @@ class TopspinApp extends StatelessWidget {
       ];
 }
 
-class _LogOut extends StatefulWidget {
+class _LogOut extends StatelessWidget {
   const _LogOut(this.onTap);
 
   final VoidCallback onTap;
 
   @override
-  State<_LogOut> createState() => _LogOutState();
-}
-
-class _LogOutState extends State<_LogOut> {
-  var _lit = false;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
-          onShowHoverHighlight: (on) => setState(() => _lit = on),
-          onShowFocusHighlight: (on) => setState(() => _lit = on),
-          actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
-          child: GestureDetector(
-            key: const ValueKey('log-out'),
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              padding: const EdgeInsets.symmetric(horizontal: 9.5, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1A2C4C).withValues(alpha: _lit ? 1 : 0),
-                borderRadius: BorderRadius.circular(7),
-              ),
-              child: Text('Log out', style: topspinStyle(11, _lit ? Colors.white : _muted)),
-            ),
+  Widget build(BuildContext context) => Pressable(
+        key: const ValueKey('log-out'),
+        onTap: onTap,
+        builder: (lit) => AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 9.5, vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A2C4C).withValues(alpha: lit ? 1 : 0),
+            borderRadius: BorderRadius.circular(7),
           ),
+          child: Text('Log out', style: topspinStyle(11, lit ? Colors.white : _muted)),
         ),
       );
-}
-
-Paint _fill(int color) => Paint()..color = Color(color);
-
-Paint _stroke(int color, double width) => Paint()
-  ..color = Color(color)
-  ..style = PaintingStyle.stroke
-  ..strokeWidth = width;
-
-void _shade(Canvas canvas, Size size, List<Color> colors, [List<double>? stops]) {
-  final rect = Offset.zero & size;
-  canvas.drawRect(
-    rect,
-    Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: colors,
-        stops: stops,
-      ).createShader(rect),
-  );
 }
 
 /// A blue court seen from the net post, with the ball in play.
@@ -191,7 +155,7 @@ class _NetPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _shade(canvas, size, const [Color(0xFF3380C8), Color(0xFF2769AE)]);
+    shade(canvas, size, const [Color(0xFF3380C8), Color(0xFF2769AE)]);
     canvas
       ..drawPath(
         Path()
@@ -199,11 +163,11 @@ class _NetPainter extends CustomPainter {
           ..lineTo(219, 0)
           ..lineTo(0, 37)
           ..close(),
-        _fill(0xFF4497DC),
+        fill(0xFF4497DC),
       )
-      ..drawLine(const Offset(-2, 37.6), const Offset(222, -0.6), _stroke(0xFFF2F8FC, 2))
-      ..drawLine(const Offset(-2, 89.9), const Offset(332, 34.2), _stroke(0xFFF2F8FC, 2.2))
-      ..drawLine(const Offset(28, 264), const Offset(332, 221), _stroke(0xFFB9AE9E, 2.2));
+      ..drawLine(const Offset(-2, 37.6), const Offset(222, -0.6), stroke(0xFFF2F8FC, 2))
+      ..drawLine(const Offset(-2, 89.9), const Offset(332, 34.2), stroke(0xFFF2F8FC, 2.2))
+      ..drawLine(const Offset(28, 264), const Offset(332, 221), stroke(0xFFB9AE9E, 2.2));
 
     final net = Path()
       ..moveTo(331, 74)
@@ -214,8 +178,8 @@ class _NetPainter extends CustomPainter {
     canvas
       ..save()
       ..clipPath(net)
-      ..drawPath(net, _fill(0x59081B36));
-    final mesh = _stroke(0xB3061226, 0.7);
+      ..drawPath(net, fill(0x59081B36));
+    final mesh = stroke(0xB3061226, 0.7);
     for (var i = -10; i < 90; i++) {
       final d = i * 5.0;
       canvas
@@ -224,13 +188,13 @@ class _NetPainter extends CustomPainter {
     }
     canvas
       ..restore()
-      ..drawLine(const Offset(272, 133), const Offset(312, 222), _stroke(0xFFAEB8C2, 4))
-      ..drawLine(const Offset(333, 72), const Offset(131, 266), _stroke(0xFFE9EEF2, 5))
-      ..drawLine(const Offset(333, 75), const Offset(133, 267), _stroke(0xFF9FB0C0, 1))
-      ..drawCircle(const Offset(251, 81), 4.6, _fill(0x33061226))
-      ..drawCircle(const Offset(253.4, 77), 4.9, _fill(0xFFCDE23C))
-      ..drawArc(const Rect.fromLTWH(249.5, 74.5, 9, 9), 3.6, 1.9, false, _stroke(0xFFF4FAD0, 0.9));
-    _shade(canvas, size, const [Color(0x00041020), Color(0x00041020), Color(0xE6041020)], const [0, 0.5, 1]);
+      ..drawLine(const Offset(272, 133), const Offset(312, 222), stroke(0xFFAEB8C2, 4))
+      ..drawLine(const Offset(333, 72), const Offset(131, 266), stroke(0xFFE9EEF2, 5))
+      ..drawLine(const Offset(333, 75), const Offset(133, 267), stroke(0xFF9FB0C0, 1))
+      ..drawCircle(const Offset(251, 81), 4.6, fill(0x33061226))
+      ..drawCircle(const Offset(253.4, 77), 4.9, fill(0xFFCDE23C))
+      ..drawArc(const Rect.fromLTWH(249.5, 74.5, 9, 9), 3.6, 1.9, false, stroke(0xFFF4FAD0, 0.9));
+    shade(canvas, size, const [Color(0x00041020), Color(0x00041020), Color(0xE6041020)], const [0, 0.5, 1]);
   }
 
   @override
@@ -243,8 +207,8 @@ class _AerialPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _shade(canvas, size, const [Color(0xFF4096DA), Color(0xFF3A8ACD)]);
-    final line = _stroke(0xE6E8F3FA, 0.8);
+    shade(canvas, size, const [Color(0xFF4096DA), Color(0xFF3A8ACD)]);
+    final line = stroke(0xE6E8F3FA, 0.8);
     for (final x in [8.0, 27.0, 60.0, 80.0, 101.0, 133.0, 153.0]) {
       canvas.drawLine(Offset(x, 28), Offset(x, 91), line);
     }
@@ -257,8 +221,8 @@ class _AerialPainter extends CustomPainter {
       canvas.drawLine(Offset(x, 0), Offset(x, 120), line);
     }
     canvas
-      ..drawRect(const Rect.fromLTWH(35, 0, 18, 120), _fill(0xFFA3242A))
-      ..drawRect(const Rect.fromLTWH(108, 0, 18, 120), _fill(0xFFA3242A))
+      ..drawRect(const Rect.fromLTWH(35, 0, 18, 120), fill(0xFFA3242A))
+      ..drawRect(const Rect.fromLTWH(108, 0, 18, 120), fill(0xFFA3242A))
       ..drawPath(
         Path()
           ..moveTo(53, 0)
@@ -266,9 +230,9 @@ class _AerialPainter extends CustomPainter {
           ..lineTo(160.3, 40)
           ..lineTo(160.3, 50)
           ..close(),
-        _fill(0x2606182E),
+        fill(0x2606182E),
       )
-      ..drawLine(const Offset(0, 60), const Offset(160.3, 60), _stroke(0xCC0A1A30, 1.4));
+      ..drawLine(const Offset(0, 60), const Offset(160.3, 60), stroke(0xCC0A1A30, 1.4));
   }
 
   @override
@@ -281,25 +245,25 @@ class _ServePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _shade(canvas, size, const [Color(0xFF2C6FC0), Color(0xFF1C50A8)]);
-    final line = _stroke(0xFFE8F1FA, 1.1);
+    shade(canvas, size, const [Color(0xFF2C6FC0), Color(0xFF1C50A8)]);
+    final line = stroke(0xFFE8F1FA, 1.1);
     canvas
-      ..drawRect(const Rect.fromLTWH(0, 0, 160.3, 15), _fill(0xFF16386E))
-      ..drawRect(const Rect.fromLTWH(22, 0, 5, 58), _fill(0xFF12305E))
-      ..drawRect(const Rect.fromLTWH(110, 2, 24, 10), _fill(0xFF0C1C36))
-      ..drawLine(const Offset(0, 24), const Offset(160.3, 20), _stroke(0x99E8F1FA, 0.7))
-      ..drawLine(const Offset(98, 21), const Offset(138, 38), _stroke(0xCCE8F1FA, 0.9))
-      ..drawLine(const Offset(0, 28), const Offset(20, 48), _stroke(0xCCE8F1FA, 0.9))
-      ..drawLine(const Offset(42, 78), const Offset(82, 121), _stroke(0xFFF2F7FC, 2))
+      ..drawRect(const Rect.fromLTWH(0, 0, 160.3, 15), fill(0xFF16386E))
+      ..drawRect(const Rect.fromLTWH(22, 0, 5, 58), fill(0xFF12305E))
+      ..drawRect(const Rect.fromLTWH(110, 2, 24, 10), fill(0xFF0C1C36))
+      ..drawLine(const Offset(0, 24), const Offset(160.3, 20), stroke(0x99E8F1FA, 0.7))
+      ..drawLine(const Offset(98, 21), const Offset(138, 38), stroke(0xCCE8F1FA, 0.9))
+      ..drawLine(const Offset(0, 28), const Offset(20, 48), stroke(0xCCE8F1FA, 0.9))
+      ..drawLine(const Offset(42, 78), const Offset(82, 121), stroke(0xFFF2F7FC, 2))
       ..drawLine(const Offset(58, 80), const Offset(160.3, 74), line)
-      ..drawOval(const Rect.fromLTWH(56, 97, 40, 4), _fill(0x400A1A38));
+      ..drawOval(const Rect.fromLTWH(56, 97, 40, 4), fill(0x400A1A38));
 
-    Paint limb(int color, double width) => _stroke(color, width)..strokeCap = StrokeCap.round;
+    Paint limb(int color, double width) => stroke(color, width)..strokeCap = StrokeCap.round;
     canvas
       // Someone waiting on the bench.
       ..drawLine(const Offset(28, 38), const Offset(29, 48), limb(0xFF10192A, 7))
       ..drawLine(const Offset(29, 50), const Offset(35, 60), limb(0xFF10192A, 3))
-      ..drawCircle(const Offset(28, 31), 3, _fill(0xFF2A1C18))
+      ..drawCircle(const Offset(28, 31), 3, fill(0xFF2A1C18))
       // The server: legs, shorts, shirt, arms, head, racket.
       ..drawLine(const Offset(58, 80), const Offset(54, 99), limb(0xFF6B4636, 3))
       ..drawLine(const Offset(62, 80), const Offset(64, 90), limb(0xFF6B4636, 3))
@@ -309,9 +273,9 @@ class _ServePainter extends CustomPainter {
       ..drawLine(const Offset(59, 55), const Offset(61, 32), limb(0xFF6B4636, 2.6))
       ..drawLine(const Offset(51, 57), const Offset(43, 52), limb(0xFF6B4636, 2.6))
       ..drawLine(const Offset(43, 52), const Offset(40, 42), limb(0xFF1A2233, 1.4))
-      ..drawOval(const Rect.fromLTWH(35.5, 29, 8, 13), _stroke(0xFF1A2233, 1.2))
-      ..drawCircle(const Offset(54, 48), 4, _fill(0xFF3A2822))
-      ..drawCircle(const Offset(62, 16), 1.5, _fill(0xFFD3EC4C));
+      ..drawOval(const Rect.fromLTWH(35.5, 29, 8, 13), stroke(0xFF1A2233, 1.2))
+      ..drawCircle(const Offset(54, 48), 4, fill(0xFF3A2822))
+      ..drawCircle(const Offset(62, 16), 1.5, fill(0xFFD3EC4C));
   }
 
   @override

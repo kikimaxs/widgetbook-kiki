@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
+import 'login_parts.dart';
 import 'slingshot_motion.dart';
 import 'slingshot_painters.dart';
 import 'topspin_app.dart';
@@ -209,10 +210,7 @@ class _SlingshotPasswordState extends State<SlingshotPassword> with TickerProvid
     });
   }
 
-  String get _name {
-    final first = _email.text.trim().split(RegExp(r'[@._+-]')).first;
-    return first.isEmpty ? 'player' : first[0].toUpperCase() + first.substring(1);
-  }
+  String get _name => nameFrom(_email.text, fallback: 'player');
 
   // Text metrics. The text field is invisible but drives the caret, so both use the same spacing.
 
@@ -596,50 +594,13 @@ class _SlingshotPasswordState extends State<SlingshotPassword> with TickerProvid
           child: DecoratedBox(
             decoration: BoxDecoration(color: _lime, borderRadius: BorderRadius.circular(8)),
             child: Center(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 160),
-                transitionBuilder: (child, animation) => _swap(child, animation, leaving: child.key != ValueKey(label)),
-                child: Row(
-                  key: ValueKey(label),
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (waiting) ...[
-                      const SizedBox.square(
-                        dimension: 9,
-                        child: CircularProgressIndicator(strokeWidth: 1.3, color: _ink),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Text(label, style: _style(11.2, _ink, FontWeight.w500)),
-                  ],
-                ),
-              ),
+              child: SwapLabel(label, waiting: waiting, style: _style(11.2, _ink, FontWeight.w500)),
             ),
           ),
         ),
       ),
     );
   }
-
-  /// The old label leaves upwards and the new one comes from below, both out of focus on the way.
-  static Widget _swap(Widget child, Animation<double> animation, {required bool leaving}) => AnimatedBuilder(
-        animation: animation,
-        child: child,
-        builder: (context, child) {
-          final away = 1 - animation.value;
-          return Transform.translate(
-            offset: Offset(0, (leaving ? -7 : 7) * away),
-            child: Opacity(
-              opacity: animation.value,
-              child: ImageFiltered(
-                enabled: away > 0,
-                imageFilter: ui.ImageFilter.blur(sigmaX: 2.5 * away, sigmaY: 2.5 * away, tileMode: TileMode.decal),
-                child: child,
-              ),
-            ),
-          );
-        },
-      );
 }
 
 class _RingClipper extends CustomClipper<Path> {

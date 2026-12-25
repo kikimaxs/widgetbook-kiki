@@ -3,6 +3,7 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'login/aurora_login.dart';
 import 'login/catch_button_login.dart';
+import 'login/dots_to_otp.dart';
 import 'login/otp_login.dart';
 import 'login/slingshot_password.dart';
 import 'micro/cart_stepper.dart';
@@ -43,6 +44,10 @@ final catalog = <WidgetbookNode>[
       _component('Catch the Button', (context) => const CatchButtonLogin()),
       _component('Aurora Login', (context) => const AuroraLogin()),
       _component('Slingshot Password', (context) => const SlingshotPassword()),
+      _component(
+        'Dots to OTP',
+        (context) => DotsToOtp(code: context.knobs.string(label: 'Code', initialValue: '123456')),
+      ),
     ],
   ),
 ];

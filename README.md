@@ -29,6 +29,7 @@ Screens:
 | Catch the Button | The Sign in button runs from the pointer until the email and an 8-character password are filled |
 | Aurora Login | Sign in with the demo login on the card. A wrong password turns the sky red |
 | Slingshot Password | Type a password and press Create account. A weak one such as `Summer2026!` is thrown out, 15+ characters like `paper lamp river` open the app |
+| Dots to OTP | Log in, then type the code shown in the Code knob. The password dots swell into the code boxes and end as a tick |
 
 ## Run
 
