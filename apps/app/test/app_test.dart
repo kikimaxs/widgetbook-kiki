@@ -33,6 +33,7 @@ void main() {
       'Aurora Login',
       'Slingshot Password',
       'Dots to OTP',
+      'Live Profile Sign-up',
     ]);
   });
 

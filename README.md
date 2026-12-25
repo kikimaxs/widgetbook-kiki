@@ -30,6 +30,7 @@ Screens:
 | Aurora Login | Sign in with the demo login on the card. A wrong password turns the sky red |
 | Slingshot Password | Type a password and press Create account. A weak one such as `Summer2026!` is thrown out, 15+ characters like `paper lamp river` open the app |
 | Dots to OTP | Log in, then type the code shown in the Code knob. The password dots swell into the code boxes and end as a tick |
+| Live Profile Sign-up | A page for a desktop window. Press Sign up and fill in the form: the profile on the right follows every letter. Type the code from the message, drag the photo onto the circle, frame it and create the account |
 
 ## Run
 

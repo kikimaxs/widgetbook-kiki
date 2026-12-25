@@ -15,6 +15,7 @@ import 'micro/share_bloom.dart';
 import 'micro/slide_to_pay.dart';
 import 'micro/theme_switch.dart';
 import 'micro/voice_note.dart';
+import 'signup/live_profile_sign_up.dart';
 
 final catalog = <WidgetbookNode>[
   WidgetbookFolder(
@@ -48,6 +49,7 @@ final catalog = <WidgetbookNode>[
         'Dots to OTP',
         (context) => DotsToOtp(code: context.knobs.string(label: 'Code', initialValue: '123456')),
       ),
+      _component('Live Profile Sign-up', (context) => const LiveProfileSignUp()),
     ],
   ),
 ];
