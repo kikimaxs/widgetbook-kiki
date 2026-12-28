@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import 'base/demo/demo_frame.dart';
+import 'base/demo/demos.dart';
+import 'base/skeleton.dart';
 import 'login/aurora_login.dart';
 import 'login/catch_button_login.dart';
 import 'login/dots_to_otp.dart';
@@ -18,6 +21,36 @@ import 'micro/voice_note.dart';
 import 'signup/live_profile_sign_up.dart';
 
 final catalog = <WidgetbookNode>[
+  WidgetbookFolder(
+    name: 'Base components',
+    children: [
+      _base('Bottom Sheet', (context) => const SheetDemo()),
+      _base('Bottom Navigation', (context) => const NavigationDemo()),
+      _base('Scroll Snap', (context) => const SnapDemo()),
+      _base('Swipe to Dismiss', (context) => const SwipeDemo()),
+      _base(
+        'Pull to Refresh',
+        (context) => RefreshDemo(offline: context.knobs.boolean(label: 'Offline', initialValue: false)),
+      ),
+      _base(
+        'Skeleton Loading',
+        (context) => SkeletonDemo(
+          answer: context.knobs.object.dropdown(
+            label: 'Answer',
+            options: const [LoadState.ready, LoadState.empty, LoadState.failed],
+            initialOption: LoadState.ready,
+            labelBuilder: (state) => switch (state) {
+              LoadState.empty => 'No books',
+              LoadState.failed => 'An error',
+              _ => 'Books',
+            },
+          ),
+        ),
+      ),
+      _base('Floating Action Button', (context) => const FloatingActionDemo()),
+      _base('Sticky Header', (context) => const StickyDemo()),
+    ],
+  ),
   WidgetbookFolder(
     name: 'Micro-interactions',
     children: [
@@ -61,5 +94,14 @@ WidgetbookComponent _component(String name, WidgetBuilder builder) => Widgetbook
           name: 'Default',
           builder: (context) => ColoredBox(color: const Color(0xFF08080A), child: Center(child: builder(context))),
         ),
+      ],
+    );
+
+/// A base component in both of its forms.
+WidgetbookComponent _base(String name, WidgetBuilder builder) => WidgetbookComponent(
+      name: name,
+      useCases: [
+        WidgetbookUseCase(name: 'Phone', builder: (context) => DemoFrame.phone(child: builder(context))),
+        WidgetbookUseCase(name: 'Desktop', builder: (context) => DemoFrame.desktop(child: builder(context))),
       ],
     );
