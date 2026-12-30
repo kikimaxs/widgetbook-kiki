@@ -15,7 +15,7 @@ void main() {
 
   test('catalog lists the base components, the micro-interactions and the screens', () {
     final folders = catalog.cast<WidgetbookFolder>();
-    expect(folders.map((f) => f.name), ['Base components', 'Micro-interactions', 'Screens']);
+    expect(folders.map((f) => f.name), ['Base components', 'Shop effects', 'Micro-interactions', 'Screens']);
     expect(folders.first.children!.map((c) => c.name), [
       'Bottom Sheet',
       'Bottom Navigation',
@@ -27,6 +27,15 @@ void main() {
       'Sticky Header',
     ]);
     expect(folders[1].children!.map((c) => c.name), [
+      'Liquid Glass',
+      'Shimmer Button',
+      'Fly to Cart',
+      'Image Hover Swap',
+      'Marquee',
+      'Quick View',
+      'Sticky Add to Cart',
+    ]);
+    expect(folders[2].children!.map((c) => c.name), [
       'Liquid Copy',
       'Hold to Delete',
       'Slide to Pay',

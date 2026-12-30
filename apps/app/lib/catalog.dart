@@ -18,6 +18,7 @@ import 'micro/share_bloom.dart';
 import 'micro/slide_to_pay.dart';
 import 'micro/theme_switch.dart';
 import 'micro/voice_note.dart';
+import 'shop/demo/shop_demos.dart';
 import 'signup/live_profile_sign_up.dart';
 
 final catalog = <WidgetbookNode>[
@@ -49,6 +50,24 @@ final catalog = <WidgetbookNode>[
       ),
       _base('Floating Action Button', (context) => const FloatingActionDemo()),
       _base('Sticky Header', (context) => const StickyDemo()),
+    ],
+  ),
+  WidgetbookFolder(
+    name: 'Shop effects',
+    children: [
+      _base('Liquid Glass', (context) => const GlassDemo()),
+      _base('Shimmer Button', (context) => const ShimmerDemo()),
+      _base('Fly to Cart', (context) => const FlyToCartDemo()),
+      // Needs a pointer that can hover, so it has no phone form.
+      WidgetbookComponent(
+        name: 'Image Hover Swap',
+        useCases: [
+          WidgetbookUseCase(name: 'Desktop', builder: (context) => const DemoFrame.desktop(child: HoverSwapDemo())),
+        ],
+      ),
+      _base('Marquee', (context) => const MarqueeDemo()),
+      _base('Quick View', (context) => const QuickViewDemo()),
+      _base('Sticky Add to Cart', (context) => const StickyBuyDemo()),
     ],
   ),
   WidgetbookFolder(

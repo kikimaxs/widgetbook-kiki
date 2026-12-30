@@ -19,6 +19,20 @@ works with touch, mouse and keyboard. The examples play in a made-up town librar
 | Floating Action Button | Floats, folds while scrolling down | A button next to the title | Press Add note |
 | Sticky Header | The title shrinks and stays | The heads of the table stay too | Scroll the catalogue |
 
+Effects for a shop, in `apps/app/lib/shop/`. The examples play in a made-up plant shop:
+
+| Example | How to use it |
+|---|---|
+| Liquid Glass | Name and price on frosted glass over the picture |
+| Shimmer Button | A light crosses the buying button every few seconds |
+| Fly to Cart | Press Add to basket: the picture flies up and the basket counts it |
+| Image Hover Swap | Desktop only. Point at a picture, or tab to it, for a closer one |
+| Marquee | Offers run along the top. Pause them with the button or by pointing at them |
+| Quick View | Details open over the shop: a sheet on a phone, a dialog on a desktop |
+| Sticky Add to Cart | Scroll the details: price and button stay at the foot |
+
+Those that move stand still when the device asks for less motion.
+
 Micro-interactions in dark liquid glass, drawn with one fragment shader:
 
 | Example | How to use it |
